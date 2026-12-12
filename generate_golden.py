@@ -3,7 +3,6 @@ from deepeval.synthesizer.config import EvolutionConfig, FiltrationConfig, Conte
 from deepeval.synthesizer.types import Evolution
 from dotenv import load_dotenv
 from pathlib import Path
-# from deepeval.config.parameter_config import params_config
 
 load_dotenv()
 
@@ -12,7 +11,7 @@ def generate_golden_dataset():
     # Define paths
     ROOT_PATH = Path(__file__).resolve().parent
     DOCS_PATH = ROOT_PATH / "transcripts_cleaned"
-    
+    GOLDENS_DIR = ROOT_PATH / "goldens"
 
     def get_docs_path(dataset_dir: Path | str) -> list[str]:
         """Get the paths of all text documents in the dataset directory."""
