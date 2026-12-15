@@ -1,16 +1,16 @@
 from deepeval.dataset.dataset import EvaluationDataset
 from deepeval.test_case.llm_test_case import LLMTestCase
 from dotenv import load_dotenv
-from rag_workflow import graph
+from src.app.rag_workflow import graph
 from pathlib import Path
 
 load_dotenv()
 
 # define paths
-ROOT_DIR = Path(__file__).resolve().parent
+PROJECT_ROOT = Path(__file__).resolve().parents[2]
 
-GOLDENS_PATH = (ROOT_DIR / "datasets" / "goldens" / "golden_dataset.json").as_posix()
-EVALUATION_DATA_DIR = ROOT_DIR /"datasets" / "eval_dataset"
+GOLDENS_PATH = (PROJECT_ROOT/ "data"/ "evaluation"/ "goldens"/ "goldens_dataset_final.json")
+EVALUATION_DATA_DIR = PROJECT_ROOT / "data" / "evaluation" / "eval_dataset"
 
 # create dir
 EVALUATION_DATA_DIR.mkdir(exist_ok=True, parents=True)
@@ -35,7 +35,7 @@ for golden in golden_dataset.goldens:
 eval_dataset.save_as(
     file_type="json",
     directory=EVALUATION_DATA_DIR,
-    file_name="evaluation_dataset",
+    file_name="evaluation_dataset_final",
     include_test_cases=True
 )
 

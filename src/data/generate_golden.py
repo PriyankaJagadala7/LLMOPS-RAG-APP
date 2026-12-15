@@ -6,24 +6,30 @@ from pathlib import Path
 
 load_dotenv()
 
-
 def generate_golden_dataset():
     # Define paths
-    ROOT_PATH = Path(__file__).resolve().parent
-    DOCS_PATH = ROOT_PATH / "transcripts_cleaned"
-    GOLDENS_DIR = ROOT_PATH / "goldens"
+    PROJECT_ROOT = Path(__file__).resolve().parents[2]
+    DOCS_PATH = PROJECT_ROOT / "data" / "processed"
+    GOLDENS_DIR = PROJECT_ROOT / "data" / "evaluation" / "goldens"
 
-    def get_docs_path(dataset_dir: Path | str) -> list[str]:
+    # create the directory
+    GOLDENS_DIR.mkdir(exist_ok=True, parents=True)
+
+    def get_docs_path(dataset_dir):
         """Get the paths of all text documents in the dataset directory."""
         directory_path = Path(dataset_dir)
-        if not directory_path.exists() or not directory_path.is_dir():
-            return []
-        return [path.as_posix() for path in directory_path.glob("*.txt")]
+
+        if not directory_path.is_dir():
+            raise FileNotFoundError(f"Docs directory not found: {directory_path.resolve()}")
+
+        paths = sorted(directory_path.glob("*.txt"))
+
+        return [p.as_posix() for p in paths]
 
     # create configs
     filtration_config = FiltrationConfig(
         synthetic_input_quality_threshold=0.6,
-        max_quality_retries=2,
+        max_quality_retries=1,
         critic_model="gpt-5.4-mini",
     )
 
@@ -42,33 +48,30 @@ def generate_golden_dataset():
         critic_model="gpt-5.4-mini",
         max_contexts_per_document=1,
         context_quality_threshold=0.7,
-        max_context_length=2048,
-        chunk_overlap=200,
+        max_context_length=3,
+        max_retries=2,
+        chunk_overlap= 30,
+        chunk_size=300
     )
 
-    document_paths = get_docs_path(DOCS_PATH)
-    if not document_paths:
-        raise FileNotFoundError(f"No .txt documents found in {DOCS_PATH}")
-
+    # create the synthesizer
     synthesizer = Synthesizer(
         model="gpt-5.4-mini",
         max_concurrent=2,
         filtration_config=filtration_config,
         evolution_config=evolution_config,
     )
-
-    synthesizer.generate_goldens_from_docs(
-        document_paths=document_paths,
-        max_goldens_per_context=2,
+    # generate goldens from the documents
+    goldens = synthesizer.generate_goldens_from_docs(
+        document_paths=get_docs_path(DOCS_PATH),
+        max_goldens_per_context=1,
         context_construction_config=context_config,
     )
 
-    GOLDENS_DIR = ROOT_PATH / "goldens"
-    GOLDENS_DIR.mkdir(parents=True, exist_ok=True)
     synthesizer.save_as(
         file_type="json",
         directory=GOLDENS_DIR.as_posix(),
-        file_name="golden_dataset",
+        file_name="goldens_dataset_final",
     )
 
 

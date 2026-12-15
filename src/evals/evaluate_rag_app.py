@@ -22,9 +22,7 @@ model="gpt-5.4-mini"
 precision = ContextualPrecisionMetric(model = model)
 recall = ContextualRecallMetric(model = model)
 contextual_relevance = ContextualRelevancyMetric(model = model)
-faithfulness = FaithfulnessMetric(truths_extraction_limit=5,
-                                  penalize_ambiguous_claims=True,
-                                  model = model)
+faithfulness = FaithfulnessMetric(model = model)
 AnswerRelevancy = AnswerRelevancyMetric(model = model)
 
 #define custom evaluation metric
@@ -124,8 +122,8 @@ simple_explanation = GEval(
 )
 def evaluate_rag_app():
     # define paths
-    ROOT_DIR = Path(__file__).resolve().parent
-    DATASET_PATH = (ROOT_DIR / "datasets" / "eval_dataset" / "evaluation_dataset.json").as_posix()
+    PROJECT_ROOT = Path(__file__).resolve().parents[2]
+    DATASET_PATH = (PROJECT_ROOT/ "data"/ "evaluation"/ "eval_dataset"/ "evaluation_dataset_final.json").as_posix()
 
     if Path(DATASET_PATH).exists():
         # load dataset
@@ -142,7 +140,7 @@ def evaluate_rag_app():
 
         #store test cases in a list
         test_cases = eval_dataset.test_cases
-        print(f"Loaded {len(test_cases)} test cases from {DATASET_PATH}")
+        
         # evaluate dataset
         evaluate(
             test_cases=test_cases,
@@ -151,8 +149,8 @@ def evaluate_rag_app():
                 throttle_value=3,
                 max_concurrent=5),
             display_config=DisplayConfig(
-                results_folder=(ROOT_DIR / "evaluation_results").as_posix(),
-                file_output_dir=(ROOT_DIR /"evaluation_reports").as_posix(),
+                results_folder=(PROJECT_ROOT / "reports" / "evaluation_results").as_posix(),
+                file_output_dir=(PROJECT_ROOT / "reports" / "evaluation_reports").as_posix(),
                 file_type="md")
         )
     
