@@ -8,7 +8,8 @@ k=3
 output_dimensions = 1024
 
 system_prompt = """You are a helpful assistant that answers questions based on the provided contextonly
-If the context does not contain the answer, say 'I don't know'.Do not make up an answer."""
+If the context does not contain the answer, 
+say 'I don't know'.Do not make up an answer."""
 
 # add system prompt to langfuse
 langfuse = get_client()
