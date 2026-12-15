@@ -85,7 +85,8 @@ def retieve_docs(state:RAGState) -> dict:
 def argumentation(state: RAGState) -> dict:
     prompt = ChatPromptTemplate.from_messages(
         [
-            ("system", "You are a helpful assistant that answers questions based on the provided contextonly. If the context does not contain the answer, say 'I don't know'.Do not make up an answer."),
+            ("system", "You are a helpful assistant that answers questions based on the provided contextonly. "
+            "If the context does not contain the answer, say 'I don't know'.Do not make up an answer."),
             ("human", "Context: {context}\n\nQuestion: {query}\n\nAnswer:")
         ]
     )
