@@ -8,22 +8,29 @@ from  pathlib import Path
 from dotenv import load_dotenv
 from langgraph.graph import StateGraph,START,END
 from typing import Literal,TypedDict
+from src.config.parameter_config import params_config
 
 from langchain_core.output_parsers import StrOutputParser
-
+from langfuse import get_client
 
 load_dotenv()
+
+langfuse = get_client()
+app_params = params_config.rag_app
+
+system_prompt = langfuse.get_prompt(
+    name="rag_app_system_prompt",
+    type="text",
+    label="latest"
+)
 # Define paths relative to the repository root, not the current working directory.
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
 TRANSCRIPTS_DIR = PROJECT_ROOT / "data" / "processed"
 VECTOR_STORE_DIR = PROJECT_ROOT / "data" / "vector_store"
 
 # create the llm and embedding model
-llm = ChatOpenAI(model="gpt-5.4-mini", temperature=0.0)
-embedder = OpenAIEmbeddings(model="text-embedding-3-small",dimensions=1024)
-
-chunk_size=300
-chunk_overlap=30
+llm = ChatOpenAI(model=app_params.llm, temperature=0.0)
+embedder = OpenAIEmbeddings(model=app_params.embedding_model,dimensions=app_params.embedding_dimensions)
 
 
 def upsert_documents(chunk_size: int, chunk_overlap: int) -> Chroma:
@@ -37,9 +44,9 @@ def upsert_documents(chunk_size: int, chunk_overlap: int) -> Chroma:
 
     # chunk the documents into smaller pieces
     text_splitter = RecursiveCharacterTextSplitter.from_tiktoken_encoder(
-        encoding_name="o200k_base",
-        chunk_size=chunk_size,
-        chunk_overlap=chunk_overlap,
+        encoding_name=app_params.tokenizer_encoding,
+        chunk_size=app_params.chunk_size,
+        chunk_overlap=app_params.chunk_overlap,
     )
     chunks = text_splitter.split_documents(docs)
 
@@ -51,7 +58,7 @@ def upsert_documents(chunk_size: int, chunk_overlap: int) -> Chroma:
 
 def load_knwledege() -> Chroma:
     vectorstore = Chroma(
-        collection_name="rag_demo",
+        collection_name=app_params.collection_name,
         embedding_function=embedder,
         persist_directory=VECTOR_STORE_DIR.as_posix(),
     )
@@ -59,12 +66,12 @@ def load_knwledege() -> Chroma:
 if VECTOR_STORE_DIR.exists() and VECTOR_STORE_DIR.is_dir():
     vectorstore = load_knwledege()
 else:
-    vectorstore = upsert_documents(chunk_size=chunk_size, chunk_overlap=chunk_overlap)
+    vectorstore = upsert_documents(chunk_size=app_params.chunk_size, chunk_overlap=app_params.chunk_overlap)
 
 # create the retriever from the vector store
-vectorstore = upsert_documents(chunk_size=chunk_size, chunk_overlap=chunk_overlap)
-retriever = vectorstore.as_retriever(search_type="similarity", 
-                                     search_kwargs={"k": 3})
+vectorstore = upsert_documents(chunk_size=app_params.chunk_size, chunk_overlap=app_params.chunk_overlap)
+retriever = vectorstore.as_retriever(search_type=app_params.search_type, 
+                                     search_kwargs={"k": app_params.k})
 
 class RAGState(TypedDict):
     query: str
@@ -85,8 +92,7 @@ def retieve_docs(state:RAGState) -> dict:
 def argumentation(state: RAGState) -> dict:
     prompt = ChatPromptTemplate.from_messages(
         [
-            ("system", "You are a helpful assistant that answers questions based on the provided contextonly. "
-            "If the context does not contain the answer, say 'I don't know'.Do not make up an answer."),
+            ("system", system_prompt.prompt),
             ("human", "Context: {context}\n\nQuestion: {query}\n\nAnswer:")
         ]
     )

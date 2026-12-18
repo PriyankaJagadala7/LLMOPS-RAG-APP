@@ -6,7 +6,7 @@ load_dotenv()
 langfuse = get_client()
 
 system_prompt = langfuse.get_prompt(
-    name="rag_app_system_prompot",
+    name="rag_app_system_prompt",
     type="text",
     label="latest"
 )
