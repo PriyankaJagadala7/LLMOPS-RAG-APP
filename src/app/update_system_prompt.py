@@ -7,5 +7,5 @@ langfuse = get_client()
 langfuse.update_prompt(
     name="rag_app_system_prompt",
     version=None,
-    new_labels=["staging"]
+    new_labels=["latest"]
 )
