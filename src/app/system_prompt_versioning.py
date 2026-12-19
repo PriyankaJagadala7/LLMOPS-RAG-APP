@@ -23,7 +23,7 @@ created_prompt = langfuse.create_prompt(
     name ="rag_app_system_prompt",
     type = "text",
     prompt=system_prompt,
-    #labels=["stagging"],
+    labels=["stagging"],
     config={
         "chunk_overlap": chunk_overlap,
         "chunk_size" :chunk_size,

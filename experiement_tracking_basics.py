@@ -27,6 +27,6 @@ with mlflow.start_run(run_name="test_run") as run:
         artifact_path="code",
     )
     mlflow.log_artifact(
-        local_path=(PROJECT_ROOT/ "data"/ "evaluation" / "goldens"   / "goldens_dataset_final.json").as_posix(),
+        local_path=(PROJECT_ROOT/ "data"/ "evaluation" / "goldens"   / "golden_dataset_final.json").as_posix(),
         artifact_path="goldens",
     )

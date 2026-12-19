@@ -8,7 +8,7 @@ langfuse = get_client()
 system_prompt = langfuse.get_prompt(
     name="rag_app_system_prompt",
     type="text",
-    label="latest"
+    label="stagging"
 )
 print("Version:", system_prompt.version)
 print("Prompt:", system_prompt.prompt)

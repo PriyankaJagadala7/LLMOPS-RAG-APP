@@ -29,7 +29,7 @@ TRANSCRIPTS_DIR = PROJECT_ROOT / "data" / "processed"
 VECTOR_STORE_DIR = PROJECT_ROOT / "data" / "vector_store"
 
 # create the llm and embedding model
-llm = ChatOpenAI(model=app_params.llm, temperature=0.0)
+llm = ChatOpenAI(model=app_params.llm)
 embedder = OpenAIEmbeddings(model=app_params.embedding_model,dimensions=app_params.embedding_dimensions)
 
 
