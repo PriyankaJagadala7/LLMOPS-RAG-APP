@@ -12,3 +12,4 @@ ipykernel
 langfuse
 guardrails-ai
 fastapi
+streamlit
